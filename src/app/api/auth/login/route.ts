@@ -16,6 +16,13 @@ const loginSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json(
+        { error: 'Database connection (DATABASE_URL) is not configured in this environment.' },
+        { status: 503 }
+      );
+    }
+
     const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
